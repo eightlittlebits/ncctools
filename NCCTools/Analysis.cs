@@ -87,5 +87,59 @@ namespace NCCTools
             double denominator = n * (n - 1);
             return numerator / denominator;
         }
+
+        public static double OverlappingBigramIoC(string text)
+        {
+            var normalized = Normalize(text).AsSpan();
+           
+            Span<int> counts = stackalloc int[676];
+
+            for (int i = 0; i < normalized.Length - 1; i++)
+            {
+                int index = (normalized[i] - 'A') * 26 + (normalized[i + 1] - 'A');
+                counts[index]++;
+            }
+
+            // Compute IC
+            long n = normalized.Length - 1;
+
+            long numerator = 0;
+
+            foreach (int count in counts)
+            {
+                numerator += (long)count * (count - 1);
+            }
+                       
+            double denominator = n * (n - 1);
+
+            return numerator / denominator;
+        }
+
+        public static double NonOverlappingBigramIoC(string text)
+        {
+            var normalized = Normalize(text).AsSpan();
+
+            Span<int> counts = stackalloc int[676];
+
+            for (int i = 0; i < normalized.Length - 1; i += 2)
+            {
+                int index = (normalized[i] - 'A') * 26 + (normalized[i + 1] - 'A');
+                counts[index]++;
+            }
+
+            // Compute IC
+            long n = normalized.Length / 2;
+
+            long numerator = 0;
+
+            foreach (int count in counts)
+            {
+                numerator += (long)count * (count - 1);
+            }
+
+            double denominator = n * (n - 1);
+
+            return numerator / denominator;
+        }
     }
 }
