@@ -20,21 +20,21 @@ namespace NCCTools.Ciphers
         {
             key = BuildSubstitutionAlphabetFromKeyword(key);
 
-            StringBuilder result = new(plainText.Length);
+            var upperKey = key.AsSpan();
+            var lowerKey = key.ToLower().AsSpan();
+
+            Span<char> result = stackalloc char[plainText.Length];
 
             for (int i = 0; i < plainText.Length; i++)
             {
                 char letter = plainText[i];
 
-                if (char.IsAsciiLetter(letter))
-                {
-                    if (char.IsUpper(letter))
-                        result.Append(key[letter - 'A']);
-                    else if (char.IsLower(letter))
-                        result.Append(char.ToLowerInvariant(key[letter - 'a']));
-                }
+                if (char.IsAsciiLetterUpper(letter))
+                    result[i] = upperKey[letter - 'A'];
+                else if (char.IsAsciiLetterLower(letter))
+                    result[i] = lowerKey[letter - 'a'];
                 else
-                    result.Append(letter);
+                    result[i] = letter;
             }
 
             return result.ToString();
