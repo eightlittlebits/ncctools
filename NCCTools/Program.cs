@@ -111,8 +111,8 @@ void SolveWithCipher<T>(ICipher<T> cipher, int challenge, char part, string ciph
 {
     Console.WriteLine($"Challenge {challenge} - Part {part} - {cipher.GetType().Name}");
     Console.WriteLine();
-    Console.WriteLine($"IoC: {Analysis.IndexOfCoincidence(cipherText)}");
-    Console.WriteLine($"Chi: {Analysis.ChiSquaredScore(cipherText)}");
+    Console.WriteLine($"Cipher IoC: {Analysis.IndexOfCoincidence(cipherText)}");
+    Console.WriteLine($"Cipher Chi: {Analysis.ChiSquaredScore(cipherText)}");
     Console.WriteLine();
 
     var (key, plaintext) = cipher.Solve(cipherText);
@@ -120,8 +120,8 @@ void SolveWithCipher<T>(ICipher<T> cipher, int challenge, char part, string ciph
     Console.WriteLine(plaintext);
     Console.WriteLine();
     Console.WriteLine($"Key: {key}");
-    Console.WriteLine($"IoC: {Analysis.IndexOfCoincidence(plaintext)}");
-    Console.WriteLine($"Chi: {Analysis.ChiSquaredScore(plaintext)}");
+    Console.WriteLine($"Plain IoC: {Analysis.IndexOfCoincidence(plaintext)}");
+    Console.WriteLine($"Plain Chi: {Analysis.ChiSquaredScore(plaintext)}");
     Console.WriteLine();
 }
 
