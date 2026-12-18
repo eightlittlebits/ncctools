@@ -13,6 +13,9 @@ namespace NCCTools
         [GeneratedRegex("[^A-Z]")]
         private static partial Regex NormalizeRegex();
 
+        [GeneratedRegex("[^A-Z0-9]")]
+        private static partial Regex NormalizeWithDigitsRegex();
+
         public static readonly double[] EnglishLetterFrequencies =
         {
             0.0805,0.0148,0.0334,0.0382,0.1249,
@@ -27,6 +30,12 @@ namespace NCCTools
         {
             //return new string(text.Where(char.IsLetter).ToArray()).ToUpper();
             return NormalizeRegex().Replace(text.ToUpper(), "");
+        }
+
+        public static string NormalizeWithDigits(string text)
+        {
+            //return new string(text.Where(char.IsLetter).ToArray()).ToUpper();
+            return NormalizeWithDigitsRegex().Replace(text.ToUpper(), "");
         }
 
         public static int[] LetterCount(string text)
@@ -117,7 +126,7 @@ namespace NCCTools
 
         public static double NonOverlappingBigramIoC(string text)
         {
-            var normalized = Normalize(text).AsSpan();
+            var normalized = NormalizeWithDigits(text).AsSpan();
 
             Span<int> counts = stackalloc int[676];
 

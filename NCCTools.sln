@@ -1,11 +1,13 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.37906.3 d17.14
+VisualStudioVersion = 17.14.37906.3
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NCCTools", "NCCTools\NCCTools.csproj", "{7C63D003-2324-41E3-93B6-7D765E578BFE}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TetragramFilePrep", "TetragramFilePrep\TetragramFilePrep.csproj", "{8FF3D6F1-137F-4F4F-9D81-AD6BA4871AD2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Chapter10B", "Chapter10B\Chapter10B.csproj", "{79B26914-2C3A-48B3-B7FF-B2C9E704FD56}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -21,6 +23,10 @@ Global
 		{8FF3D6F1-137F-4F4F-9D81-AD6BA4871AD2}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8FF3D6F1-137F-4F4F-9D81-AD6BA4871AD2}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8FF3D6F1-137F-4F4F-9D81-AD6BA4871AD2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{79B26914-2C3A-48B3-B7FF-B2C9E704FD56}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{79B26914-2C3A-48B3-B7FF-B2C9E704FD56}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{79B26914-2C3A-48B3-B7FF-B2C9E704FD56}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{79B26914-2C3A-48B3-B7FF-B2C9E704FD56}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

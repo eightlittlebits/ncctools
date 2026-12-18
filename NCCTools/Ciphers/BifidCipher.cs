@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using NCCTools.Utilities;
 using static System.Net.Mime.MediaTypeNames;
 
 namespace NCCTools.Ciphers
@@ -118,18 +119,18 @@ namespace NCCTools.Ciphers
         }
 
         public (string square, int period) GetInitialKey(string text)
-        { 
+        {
             return GetRandomKey(new Random());
         }
 
-        private int SuggestPeriod(string text)
+        public static int SuggestPeriod(string text, int maximumPeriod = 30)
         {
             var bestScore = double.MinValue;
             var bestPeriod = 0;
 
-            for (int i = 2; i < 30; i++)
+            for (int i = 2; i < maximumPeriod; i++)
             {
-                var coordinates = BifidCipher.RecoverCoordinates(Analysis.Normalize(text), i);
+                var coordinates = RecoverCoordinates(Analysis.Normalize(text), i);
 
                 double score = CoordinateIoC(coordinates);
 
@@ -145,42 +146,67 @@ namespace NCCTools.Ciphers
             return bestPeriod;
         }
 
-        public (string square, int period) GetRandomKey(Random random)
+        public static int EstimateKeyLengthWithIoC(string cipherText, int maximumKeyLength)
         {
-            char[] alphabet = "ABCDEFGHIKLMNOPQRSTUVWXYZ".ToCharArray();
+            var normalized = Analysis.Normalize(cipherText);
 
-            for (int i = alphabet.Length - 1; i > 0; i--)
+            var keyIocs = new List<(int keyLength, double ioc)>();
+
+            for (int i = 2; i < maximumKeyLength; i++)
             {
-                int j = random.Next(i + 1);
-                (alphabet[i], alphabet[j]) = (alphabet[j], alphabet[i]);
+                var groups = SplitStringByNthCharacter(normalized, i);
+
+                var averageIoC = groups.Average(Analysis.IndexOfCoincidence);
+
+                keyIocs.Add((i, averageIoC));
             }
 
-            return (new string(alphabet), _suggestedPeriod);
+            foreach (var group in keyIocs)
+            {
+                Console.WriteLine($"Key Length: {group.keyLength:00} IoC: {group.ioc}");
+            }
+
+            return keyIocs.OrderByDescending(x => x.ioc).First().keyLength;
+        }
+
+        private static IEnumerable<string> SplitStringByNthCharacter(string text, int splitCount)
+        {
+            var normalized = Analysis.Normalize(text);
+
+            List<char>[] groups = new List<char>[splitCount];
+
+            for (int i = 0; i < splitCount; i++)
+            {
+                groups[i] = [];
+            }
+
+            // split the cipher into keylength strings
+            for (int i = 0; i < normalized.Length; i++)
+            {
+                groups[i % splitCount].Add(normalized[i]);
+            }
+
+            return groups.Select(x => new string(x.ToArray()));
+        }
+
+        public (string square, int period) GetRandomKey(Random random)
+        {
+            char[] key = "ABCDEFGHIKLMNOPQRSTUVWXYZ".ToCharArray();
+
+            random.Shuffle(key);
+
+            return (new string(key), _suggestedPeriod);
         }
 
         public (string square, int period) MutateKey(Random random, (string square, int period) existingKey)
         {
-            var (first, second) = GenerateRandomNumberPair(random, 25);
+            var (first, second) = NumberUtils.GenerateRandomNumberPair(random, 25);
 
             var c = existingKey.square.ToCharArray();
 
             (c[first], c[second]) = (c[second], c[first]);
 
             return (new string(c), existingKey.period);
-        }
-
-        private static (int, int) GenerateRandomNumberPair(Random random, int maximum)
-        {
-            int first = random.Next(maximum);
-            int second;
-
-            do
-            {
-                second = random.Next(maximum);
-            }
-            while (second == first);
-
-            return (first, second);
         }
 
         public ((string square, int period) key, string plainText) Solve(string cipherText)

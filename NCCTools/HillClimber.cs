@@ -23,7 +23,7 @@ namespace NCCTools
 
         public T SearchForKey(string text)
         {
-            var normalized = Analysis.Normalize(text);
+            var normalized = Analysis.NormalizeWithDigits(text);
 
             T bestOverallKey = _cipher.GetRandomKey(_random);
             double bestOverallScore = _scorer.ScoreText(_cipher.Decrypt(normalized, bestOverallKey));
@@ -53,6 +53,7 @@ namespace NCCTools
 
                         if (candidateScore > bestRestartScore)
                         {
+                            //Console.WriteLine($"RESTART: {candidateKey} ({candidateScore})");
                             bestRestartKey = candidateKey;
                             bestRestartScore = candidateScore;
                         }
@@ -63,6 +64,7 @@ namespace NCCTools
 
                 if (bestRestartScore > bestOverallScore)
                 {
+                    Console.WriteLine($"OVERALL: {bestRestartKey} ({bestRestartScore})");
                     bestOverallKey = bestRestartKey;
                     bestOverallScore = bestRestartScore;
                 }

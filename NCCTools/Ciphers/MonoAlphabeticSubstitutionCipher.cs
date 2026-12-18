@@ -4,6 +4,7 @@ using System.Linq;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading.Tasks;
+using NCCTools.Utilities;
 
 namespace NCCTools.Ciphers
 {
@@ -33,6 +34,8 @@ namespace NCCTools.Ciphers
                     result[i] = upperKey[letter - 'A'];
                 else if (char.IsAsciiLetterLower(letter))
                     result[i] = lowerKey[letter - 'a'];
+                else if (char.IsAsciiDigit(letter))
+                    result[i] = lowerKey[letter - '0'];
                 else
                     result[i] = letter;
             }
@@ -53,14 +56,14 @@ namespace NCCTools.Ciphers
 
         public static string BuildSubstitutionAlphabetFromKeyword(string keyword)
         {
-            const string alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            const string alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234";
 
             HashSet<char> used = [];
             StringBuilder result = new();
 
             foreach (char c in keyword)
             {
-                if (!char.IsAsciiLetterUpper(c))
+                if (!char.IsAsciiLetterUpper(c) && !char.IsAsciiDigit(c))
                     continue;
 
                 if (used.Add(c))
@@ -78,7 +81,7 @@ namespace NCCTools.Ciphers
 
         public static string InvertSubstitutionAlphabet(string alphabet)
         {
-            char[] inverse = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".ToCharArray();
+            char[] inverse = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234".ToCharArray();
 
             Array.Sort(alphabet.ToCharArray(), inverse);
 
@@ -110,40 +113,22 @@ namespace NCCTools.Ciphers
 
         public string GetRandomKey(Random random)
         {
-            char[] alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".ToCharArray();
+            char[] key = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234".ToCharArray();
 
-            for (int i = alphabet.Length - 1; i > 0; i--)
-            {
-                int j = random.Next(i + 1);
-                (alphabet[i], alphabet[j]) = (alphabet[j], alphabet[i]);
-            }
+            random.Shuffle(key);
 
-            return new string(alphabet);
+            return new string(key);
         }
 
         public string MutateKey(Random random, string existingKey)
         {
-            var (first, second) = GenerateRandomNumberPair(random, 26);
+            var (first, second) = NumberUtils.GenerateRandomNumberPair(random, 26);
 
             var c = existingKey.ToCharArray();
 
             (c[first], c[second]) = (c[second], c[first]);
 
             return new string(c);
-        }
-
-        private static (int, int) GenerateRandomNumberPair(Random random, int maximum)
-        {
-            int first = random.Next(maximum);
-            int second;
-
-            do
-            {
-                second = random.Next(maximum);
-            }
-            while (second == first);
-
-            return (first, second);
         }
     }
 }
